@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-iso3166-usa-fcc
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.fcctelecomcompliancenavigation.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-iso3166-usa-fcc")
+  (:iri-base "https://itonami.cloud/ns/fcc-telecom-compliance-navigation#")
+
+  (class :fcc-telecom-compliance-navigation/RegulatoryObligation
+    (:extends [:kotoba/Resource])
+    (:implements [:fcc-telecom-compliance-navigation/DomainGovernedArtifact])
+    (:primary-key :fcc-telecom-compliance-navigation/entityId)
+    (:required [:fcc-telecom-compliance-navigation/entityId :fcc-telecom-compliance-navigation/cfrTitle :fcc-telecom-compliance-navigation/cfrPart :fcc-telecom-compliance-navigation/cfrSection :fcc-telecom-compliance-navigation/obligationText :fcc-telecom-compliance-navigation/effectiveDate :fcc-telecom-compliance-navigation/isMandatory])
+    (:invariant "obligations must have >= 1 citationEntry with verificationStatus == 'verified'")
+    (:meaning "Ensures every RegulatoryObligation is backed by at least one verified CitationCatalogEntry before it can be linked to a ComplianceNavigation"))
+
+  (class :fcc-telecom-compliance-navigation/LicenseCategory
+    (:extends [:kotoba/Resource])
+    (:implements [:fcc-telecom-compliance-navigation/DomainGovernedArtifact])
+    (:primary-key :fcc-telecom-compliance-navigation/entityId)
+    (:required [:fcc-telecom-compliance-navigation/entityId :fcc-telecom-compliance-navigation/fccFormNumber :fcc-telecom-compliance-navigation/serviceClass :fcc-telecom-compliance-navigation/categoryName :fcc-telecom-compliance-navigation/processingDays :fcc-telecom-compliance-navigation/requiresFee])
+    (:invariant "if status == 'active' then grantDate != null and expirationDate > now()")
+    (:meaning "Guarantees that an EquipmentAuthorization cannot be marked active without a valid grantDate and that expired authorizations are flagged befo"))
+
+  (class :fcc-telecom-compliance-navigation/EquipmentAuthorization
+    (:extends [:kotoba/Resource])
+    (:implements [:fcc-telecom-compliance-navigation/DomainGovernedArtifact])
+    (:primary-key :fcc-telecom-compliance-navigation/entityId)
+    (:required [:fcc-telecom-compliance-navigation/entityId :fcc-telecom-compliance-navigation/fccGranteeCode :fcc-telecom-compliance-navigation/authorizationType :fcc-telecom-compliance-navigation/testLabId :fcc-telecom-compliance-navigation/grantDate :fcc-telecom-compliance-navigation/expirationDate])
+    (:invariant "auditTrailCount == count(auditEntries where navigationRecord == this)")
+    (:meaning "Enforces that every status transition on a ComplianceNavigationRecord produces exactly one audit ledger entry with a timestamp."))
+
+  (class :fcc-telecom-compliance-navigation/UniversalServiceFund
+    (:extends [:kotoba/Resource])
+    (:implements [:fcc-telecom-compliance-navigation/DomainGovernedArtifact])
+    (:primary-key :fcc-telecom-compliance-navigation/entityId)
+    (:required [:fcc-telecom-compliance-navigation/entityId :fcc-telecom-compliance-navigation/billedEntityId :fcc-telecom-compliance-navigation/fundProgram :fcc-telecom-compliance-navigation/fundingRate :fcc-telecom-compliance-navigation/applicationWindowOpen :fcc-telecom-compliance-navigation/lastDisbursementDate])
+    (:invariant "navigation.fundProgram == universalServiceFund.fundProgram")
+    (:meaning "Prevents a UniversalServiceFund record from being linked to a navigation record if the fund program does not match the operator's declared s"))
+
+  (class :fcc-telecom-compliance-navigation/ComplianceNavigationRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:fcc-telecom-compliance-navigation/DomainGovernedArtifact])
+    (:primary-key :fcc-telecom-compliance-navigation/entityId)
+    (:required [:fcc-telecom-compliance-navigation/entityId :fcc-telecom-compliance-navigation/operatorEntityId :fcc-telecom-compliance-navigation/status :fcc-telecom-compliance-navigation/evidenceUrl :fcc-telecom-compliance-navigation/lastUpdated :fcc-telecom-compliance-navigation/auditTrailCount])
+    (:invariant "if now() - retrievedDate > 90 days then verificationStatus == 'stale'")
+    (:meaning "Flags citation entries as stale if they have not been re-verified within 90 days, blocking their use as grounding references for new obligat"))
+
+  (class :fcc-telecom-compliance-navigation/CitationCatalogEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:fcc-telecom-compliance-navigation/DomainGovernedArtifact])
+    (:primary-key :fcc-telecom-compliance-navigation/entityId)
+    (:required [:fcc-telecom-compliance-navigation/entityId :fcc-telecom-compliance-navigation/sourceUrl :fcc-telecom-compliance-navigation/sourceTitle :fcc-telecom-compliance-navigation/retrievedDate :fcc-telecom-compliance-navigation/verificationStatus :fcc-telecom-compliance-navigation/citationHash])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A verified citation to an official FCC or eCFR source, used to ground regulatory obligations in authoritative references."))
+
+  (relation :fcc-telecom-compliance-navigation/obligationRequiresLicense
+    (:from :fcc-telecom-compliance-navigation/RegulatoryObligation)
+    (:to :fcc-telecom-compliance-navigation/LicenseCategory)
+    (:foreign-key :fcc-telecom-compliance-navigation/entityId))
+
+  (relation :fcc-telecom-compliance-navigation/licenseCoversEquipment
+    (:from :fcc-telecom-compliance-navigation/LicenseCategory)
+    (:to :fcc-telecom-compliance-navigation/EquipmentAuthorization)
+    (:foreign-key :fcc-telecom-compliance-navigation/entityId))
+
+  (relation :fcc-telecom-compliance-navigation/navigationTracksObligation
+    (:from :fcc-telecom-compliance-navigation/ComplianceNavigationRecord)
+    (:to :fcc-telecom-compliance-navigation/RegulatoryObligation)
+    (:foreign-key :fcc-telecom-compliance-navigation/entityId))
+
+  (relation :fcc-telecom-compliance-navigation/obligationCitesSource
+    (:from :fcc-telecom-compliance-navigation/RegulatoryObligation)
+    (:to :fcc-telecom-compliance-navigation/CitationCatalogEntry)
+    (:foreign-key :fcc-telecom-compliance-navigation/entityId))
+
+  (relation :fcc-telecom-compliance-navigation/navigationCoversFund
+    (:from :fcc-telecom-compliance-navigation/ComplianceNavigationRecord)
+    (:to :fcc-telecom-compliance-navigation/UniversalServiceFund)
+    (:foreign-key :fcc-telecom-compliance-navigation/entityId))
+
+  (action :fcc-telecom-compliance-navigation/register-regulatory-obligation
+    (:target :fcc-telecom-compliance-navigation/RegulatoryObligation)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create a new regulatory obligation record from a verified eCFR or FCC rule citation, linking it to the citation catalog."))
+
+  (action :fcc-telecom-compliance-navigation/submit-equipment-authorization
+    (:target :fcc-telecom-compliance-navigation/EquipmentAuthorization)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Record a new FCC equipment authorization submission with test lab reference and grantee code assignment."))
+
+  (action :fcc-telecom-compliance-navigation/update-navigation-status
+    (:target :fcc-telecom-compliance-navigation/ComplianceNavigationRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Advance or revise the compliance status of a navigation record, appending an audit ledger entry."))
+
+  (action :fcc-telecom-compliance-navigation/verify-citation-entry
+    (:target :fcc-telecom-compliance-navigation/CitationCatalogEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Re-verify a citation against the live eCFR API, updating the verification status and content hash."))
+
+  (action :fcc-telecom-compliance-navigation/open-usf-application-window
+    (:target :fcc-telecom-compliance-navigation/UniversalServiceFund)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Mark the current E-Rate or USF application window as open for a given fund program and billing entity."))
+
+)
