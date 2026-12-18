@@ -1,7 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
   defineLink,
   defineObject,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -29,292 +34,327 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-// Governance shell: west-manifest gov/DomainGovernedArtifact from ./governance-core.mts (codex:awai-network-oac-wave4),
-// instead of a per-repository copy.
-import {
-  domainGovernedArtifact,
-  governedInterfaceMapping,
-  sptEgressPermitted,
-  sptExecutionMode,
-  sptGovernanceStatus,
-  sptValidationDigest,
-} from "./governance-core.mts";
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
+  apiName: "validationDigest",
+  packageName: "gov",
+  typeHint: "string",
+});
+export const sptExecutionMode = importSharedPropertyType({
+  apiName: "executionMode",
+  packageName: "gov",
+  typeHint: "string",
+});
+export const sptEgressPermitted = importSharedPropertyType({
+  apiName: "egressPermitted",
+  packageName: "gov",
+  typeHint: "boolean",
+});
+export const sptGovernanceStatus = importSharedPropertyType({
+  apiName: "governanceStatus",
+  packageName: "gov",
+  typeHint: "string",
+});
 
-export { domainGovernedArtifact, sptEgressPermitted, sptExecutionMode, sptGovernanceStatus, sptValidationDigest };
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
+  },
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
 
-const interfaceMapping = governedInterfaceMapping;
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
 
-export const objRegulatoryObligation = defineObject({
-  apiName: "RegulatoryObligation",
-  displayName: "Regulatory Obligation",
-  pluralDisplayName: "Regulatory Obligations",
-  description: "A specific compliance requirement imposed by the FCC or derived from statute, codified in the eCFR or FCC rules.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.BunruiTaikeiScheme",
+  displayName: "Bunrui Taikei Scheme",
+  pluralDisplayName: "Bunrui Taikei Schemes",
+  primaryKeyPropertyApiName: "schemeId",
+  titlePropertyApiName: "schemeId",
+  properties: [
+    { apiName: "schemeId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+const interfaceMapping = [
+  {
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
+    propertyMapping: [
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
+    ],
+  },
+];
+
+export const objIso3166UsaFccSchemeEntry = defineObject({
+  apiName: "Iso3166UsaFccSchemeEntry",
+  displayName: "ISO3166-USA-FCC Scheme Entry",
+  pluralDisplayName: "ISO3166-USA-FCC Scheme Entrys",
+  description: "Confirmed canonical scheme entry aligned to oac.BunruiTaikeiScheme (ISO3166-USA-FCC).",
+  primaryKeyPropertyApiName: "schemeEntryId",
+  titlePropertyApiName: "schemeEntryId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    cfrTitle: str(),
-    cfrPart: str(),
-    cfrSection: str(),
-    obligationText: str(),
-    effectiveDate: ts(),
-    isMandatory: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    schemeEntryId: str(),
+    schemeCode: str(),
+    canonicalParentScheme: str(),
+    codebookDigest: str(),
+    revisionLabel: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objLicenseCategory = defineObject({
-  apiName: "LicenseCategory",
-  displayName: "License Category",
-  pluralDisplayName: "License Categorys",
-  description: "A classification of FCC license or authorization type applicable to telecom equipment or service provision.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objIso3166UsaFccConceptNode = defineObject({
+  apiName: "Iso3166UsaFccConceptNode",
+  displayName: "ISO3166-USA-FCC Concept Node",
+  pluralDisplayName: "ISO3166-USA-FCC Concept Nodes",
+  description: "Deterministic classification node implementing oac.KuniChiikiBunrui.",
+  primaryKeyPropertyApiName: "conceptNodeId",
+  titlePropertyApiName: "conceptNodeId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    fccFormNumber: str(),
-    serviceClass: str(),
-    categoryName: str(),
-    processingDays: int(),
-    requiresFee: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    conceptNodeId: str(),
+    classificationCode: str(),
+    canonicalLabel: str(),
+    hierarchyDepth: int(),
+    parentConceptCode: str(),
+    schemeEntryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objEquipmentAuthorization = defineObject({
-  apiName: "EquipmentAuthorization",
-  displayName: "Equipment Authorization",
-  pluralDisplayName: "Equipment Authorizations",
-  description: "An FCC equipment authorization record covering certification, SDoC, or experimental licensing for RF devices.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objIso3166UsaFccCrosswalkEdge = defineObject({
+  apiName: "Iso3166UsaFccCrosswalkEdge",
+  displayName: "ISO3166-USA-FCC Crosswalk Edge",
+  pluralDisplayName: "ISO3166-USA-FCC Crosswalk Edges",
+  description: "Deterministic typed crosswalk link connecting ISO3166-USA-FCC concepts to external registries.",
+  primaryKeyPropertyApiName: "crosswalkEdgeId",
+  titlePropertyApiName: "crosswalkEdgeId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    fccGranteeCode: str(),
-    authorizationType: str(),
-    testLabId: str(),
-    grantDate: ts(),
-    expirationDate: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    crosswalkEdgeId: str(),
+    targetSchemeCode: str(),
+    targetConceptCode: str(),
+    mappingRelation: str(),
+    conceptNodeId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objUniversalServiceFund = defineObject({
-  apiName: "UniversalServiceFund",
-  displayName: "Universal Service Fund",
-  pluralDisplayName: "Universal Service Funds",
-  description: "A record tracking USF or E-Rate eligibility, application status, and funding disbursement for telecom service providers.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objIso3166UsaFccReceipt = defineObject({
+  apiName: "Iso3166UsaFccReceipt",
+  displayName: "ISO3166-USA-FCC Yataverse Receipt",
+  pluralDisplayName: "ISO3166-USA-FCC Yataverse Receipts",
+  description: "Content-addressed CARv2 / B2 persistence receipt for ISO3166-USA-FCC.",
+  primaryKeyPropertyApiName: "receiptId",
+  titlePropertyApiName: "receiptId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    billedEntityId: str(),
-    fundProgram: str(),
-    fundingRate: dbl(),
-    applicationWindowOpen: bool(),
-    lastDisbursementDate: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    receiptId: str(),
+    rootCid: str(),
+    storageBackend: str(),
+    verifiedAt: ts(),
+    schemeEntryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objComplianceNavigationRecord = defineObject({
-  apiName: "ComplianceNavigationRecord",
-  displayName: "Compliance Navigation Record",
-  pluralDisplayName: "Compliance Navigation Records",
-  description: "An operator-level record tracking progress through FCC compliance obligations, including status, evidence, and audit trail.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    operatorEntityId: str(),
-    status: str(),
-    evidenceUrl: str(),
-    lastUpdated: ts(),
-    auditTrailCount: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objCitationCatalogEntry = defineObject({
-  apiName: "CitationCatalogEntry",
-  displayName: "Citation Catalog Entry",
-  pluralDisplayName: "Citation Catalog Entrys",
-  description: "A verified citation to an official FCC or eCFR source, used to ground regulatory obligations in authoritative references.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    sourceUrl: str(),
-    sourceTitle: str(),
-    retrievedDate: ts(),
-    verificationStatus: str(),
-    citationHash: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const linkObligationRequiresLicense = defineLink({
-  apiName: "obligationRequiresLicense",
+export const linkSchemeToConceptNodes = defineLink({
+  apiName: "schemeToConceptNodes",
   one: {
-    object: objRegulatoryObligation,
+    object: objIso3166UsaFccSchemeEntry,
     metadata: {
-      apiName: "licenseCategories",
-      displayName: "licenseCategories",
-      pluralDisplayName: "licenseCategories",
+      apiName: "conceptNodes",
+      displayName: "conceptNodes",
+      pluralDisplayName: "conceptNodes",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objLicenseCategory,
+    object: objIso3166UsaFccConceptNode,
     metadata: {
-      apiName: "obligations",
-      displayName: "obligations",
-      pluralDisplayName: "obligations",
+      apiName: "schemeEntry",
+      displayName: "schemeEntry",
+      pluralDisplayName: "schemeEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "schemeEntryId",
 });
 
-export const linkLicenseCoversEquipment = defineLink({
-  apiName: "licenseCoversEquipment",
+export const linkConceptToCrosswalkEdges = defineLink({
+  apiName: "conceptToCrosswalkEdges",
   one: {
-    object: objLicenseCategory,
+    object: objIso3166UsaFccConceptNode,
     metadata: {
-      apiName: "equipmentAuthorizations",
-      displayName: "equipmentAuthorizations",
-      pluralDisplayName: "equipmentAuthorizations",
+      apiName: "crosswalkEdges",
+      displayName: "crosswalkEdges",
+      pluralDisplayName: "crosswalkEdges",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objEquipmentAuthorization,
+    object: objIso3166UsaFccCrosswalkEdge,
     metadata: {
-      apiName: "licenseCategory",
-      displayName: "licenseCategory",
-      pluralDisplayName: "licenseCategory",
+      apiName: "sourceConcept",
+      displayName: "sourceConcept",
+      pluralDisplayName: "sourceConcept",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "conceptNodeId",
 });
 
-export const linkNavigationTracksObligation = defineLink({
-  apiName: "navigationTracksObligation",
+export const linkSchemeToReceipts = defineLink({
+  apiName: "schemeToReceipts",
   one: {
-    object: objComplianceNavigationRecord,
+    object: objIso3166UsaFccSchemeEntry,
     metadata: {
-      apiName: "obligations",
-      displayName: "obligations",
-      pluralDisplayName: "obligations",
+      apiName: "persistenceReceipts",
+      displayName: "persistenceReceipts",
+      pluralDisplayName: "persistenceReceipts",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objRegulatoryObligation,
+    object: objIso3166UsaFccReceipt,
     metadata: {
-      apiName: "navigationRecords",
-      displayName: "navigationRecords",
-      pluralDisplayName: "navigationRecords",
+      apiName: "schemeEntry",
+      displayName: "schemeEntry",
+      pluralDisplayName: "schemeEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "schemeEntryId",
 });
 
-export const linkObligationCitesSource = defineLink({
-  apiName: "obligationCitesSource",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "iso3166UsaFccToRepositoryAnchor",
   one: {
-    object: objRegulatoryObligation,
+    object: extRepositoryAnchor as unknown as ObjectType,
     metadata: {
-      apiName: "citationEntries",
-      displayName: "citationEntries",
-      pluralDisplayName: "citationEntries",
+      apiName: "iso3166UsaFccGovernedRecords",
+      displayName: "iso3166UsaFccGovernedRecords",
+      pluralDisplayName: "iso3166UsaFccGovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objCitationCatalogEntry,
+    object: objIso3166UsaFccSchemeEntry,
     metadata: {
-      apiName: "obligations",
-      displayName: "obligations",
-      pluralDisplayName: "obligations",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "repositoryAnchorId",
 });
 
-export const linkNavigationCoversFund = defineLink({
-  apiName: "navigationCoversFund",
+export const linkToCanonicalParent = defineLink({
+  apiName: "iso3166UsaFccToCanonicalParent",
   one: {
-    object: objComplianceNavigationRecord,
+    object: extCanonicalParent as unknown as ObjectType,
     metadata: {
-      apiName: "universalServiceFunds",
-      displayName: "universalServiceFunds",
-      pluralDisplayName: "universalServiceFunds",
+      apiName: "iso3166UsaFccSchemeItems",
+      displayName: "iso3166UsaFccSchemeItems",
+      pluralDisplayName: "iso3166UsaFccSchemeItems",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objUniversalServiceFund,
+    object: objIso3166UsaFccSchemeEntry,
     metadata: {
-      apiName: "navigationRecords",
-      displayName: "navigationRecords",
-      pluralDisplayName: "navigationRecords",
+      apiName: "canonicalScheme",
+      displayName: "canonicalScheme",
+      pluralDisplayName: "canonicalScheme",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
-export const actionRegisterRegulatoryObligation = defineCreateObjectAction({
-  objectType: objRegulatoryObligation,
-  apiName: "register-regulatory-obligation",
-  displayName: "Register Regulatory Obligation",
-  description: "Create a new regulatory obligation record from a verified eCFR or FCC rule citation, linking it to the citation catalog.",
+export const actionConfirmTaxonomyScheme = defineCreateObjectAction({
+  objectType: objIso3166UsaFccSchemeEntry,
+  apiName: "confirm-taxonomy-scheme",
+  displayName: "Confirm Taxonomy Scheme",
+  description: "Confirm ISO3166-USA-FCC scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    cfrTitle: reqStr(),
-    cfrPart: reqStr(),
-    cfrSection: reqStr(),
+    schemeEntryId: reqStr(),
+    schemeCode: reqStr(),
+    canonicalParentScheme: reqStr(),
+    codebookDigest: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -323,17 +363,17 @@ export const actionRegisterRegulatoryObligation = defineCreateObjectAction({
   },
 });
 
-export const actionSubmitEquipmentAuthorization = defineCreateObjectAction({
-  objectType: objEquipmentAuthorization,
-  apiName: "submit-equipment-authorization",
-  displayName: "Submit Equipment Authorization",
-  description: "Record a new FCC equipment authorization submission with test lab reference and grantee code assignment.",
+export const actionRegisterConceptNode = defineCreateObjectAction({
+  objectType: objIso3166UsaFccConceptNode,
+  apiName: "register-concept-node",
+  displayName: "Register Concept Node",
+  description: "Deterministically register a ISO3166-USA-FCC concept node from the official codebook.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    fccGranteeCode: reqStr(),
-    authorizationType: reqStr(),
-    testLabId: reqStr(),
+    conceptNodeId: reqStr(),
+    classificationCode: reqStr(),
+    canonicalLabel: reqStr(),
+    hierarchyDepth: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -342,55 +382,17 @@ export const actionSubmitEquipmentAuthorization = defineCreateObjectAction({
   },
 });
 
-export const actionUpdateNavigationStatus = defineCreateObjectAction({
-  objectType: objComplianceNavigationRecord,
-  apiName: "update-navigation-status",
-  displayName: "Update Navigation Status",
-  description: "Advance or revise the compliance status of a navigation record, appending an audit ledger entry.",
+export const actionRecordCrosswalkEdge = defineCreateObjectAction({
+  objectType: objIso3166UsaFccCrosswalkEdge,
+  apiName: "record-crosswalk-edge",
+  displayName: "Record Crosswalk Edge",
+  description: "Record a verified crosswalk edge from ISO3166-USA-FCC.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    operatorEntityId: reqStr(),
-    status: reqStr(),
-    evidenceUrl: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionVerifyCitationEntry = defineCreateObjectAction({
-  objectType: objCitationCatalogEntry,
-  apiName: "verify-citation-entry",
-  displayName: "Verify Citation Entry",
-  description: "Re-verify a citation against the live eCFR API, updating the verification status and content hash.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    sourceUrl: reqStr(),
-    sourceTitle: reqStr(),
-    retrievedDate: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionOpenUsfApplicationWindow = defineCreateObjectAction({
-  objectType: objUniversalServiceFund,
-  apiName: "open-usf-application-window",
-  displayName: "Open USF Application Window",
-  description: "Mark the current E-Rate or USF application window as open for a given fund program and billing entity.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    billedEntityId: reqStr(),
-    fundProgram: reqStr(),
-    fundingRate: reqDbl(),
+    crosswalkEdgeId: reqStr(),
+    targetSchemeCode: reqStr(),
+    targetConceptCode: reqStr(),
+    mappingRelation: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

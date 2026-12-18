@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { RegulatoryObligation } from './RegulatoryObligation.js';
+import type { Iso3166UsaFccSchemeEntry } from './Iso3166UsaFccSchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,32 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace CitationCatalogEntry {
+export namespace Iso3166UsaFccReceipt {
   export type PropertyKeys =
-    | 'citationHash'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'retrievedDate'
-    | 'sourceTitle'
-    | 'sourceUrl'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
     | 'validationDigest'
-    | 'verificationStatus';
+    | 'verifiedAt';
 
   export interface Links {
-    readonly obligations: $SingleLinkAccessor<RegulatoryObligation>;
+    readonly schemeEntry: $SingleLinkAccessor<Iso3166UsaFccSchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CitationHash'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly citationHash: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -56,12 +58,6 @@ export namespace CitationCatalogEntry {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -74,21 +70,39 @@ export namespace CitationCatalogEntry {
     /**
      *   property status: active
      *
-     *   display name: 'RetrievedDate'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly retrievedDate: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceTitle'
+     *   display name: 'ReceiptId'
      */
-    readonly sourceTitle: $PropType['string'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'SourceUrl'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly sourceUrl: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RootCid'
+     */
+    readonly rootCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -104,41 +118,41 @@ export namespace CitationCatalogEntry {
     /**
      *   property status: active
      *
-     *   display name: 'VerificationStatus'
+     *   display name: 'VerifiedAt'
      */
-    readonly verificationStatus: $PropType['string'] | undefined;
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<CitationCatalogEntry, CitationCatalogEntry.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Iso3166UsaFccReceipt, Iso3166UsaFccReceipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof CitationCatalogEntry.Props = keyof CitationCatalogEntry.Props,
-  > = $Osdk.Instance<CitationCatalogEntry, OPTIONS, K>;
+    K extends keyof Iso3166UsaFccReceipt.Props = keyof Iso3166UsaFccReceipt.Props,
+  > = $Osdk.Instance<Iso3166UsaFccReceipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof CitationCatalogEntry.Props = keyof CitationCatalogEntry.Props,
+    K extends keyof Iso3166UsaFccReceipt.Props = keyof Iso3166UsaFccReceipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface CitationCatalogEntry extends $ObjectTypeDefinition {
+export interface Iso3166UsaFccReceipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'CitationCatalogEntry';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Iso3166UsaFccReceipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: CitationCatalogEntry.ObjectSet;
-    props: CitationCatalogEntry.Props;
-    linksType: CitationCatalogEntry.Links;
-    strictProps: CitationCatalogEntry.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'CitationCatalogEntry';
-    description: 'A verified citation to an official FCC or eCFR source, used to ground regulatory obligations in authoritative references.';
-    displayName: 'Citation Catalog Entry';
+    objectSet: Iso3166UsaFccReceipt.ObjectSet;
+    props: Iso3166UsaFccReceipt.Props;
+    linksType: Iso3166UsaFccReceipt.Links;
+    strictProps: Iso3166UsaFccReceipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Iso3166UsaFccReceipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISO3166-USA-FCC.';
+    displayName: 'ISO3166-USA-FCC Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,24 +160,24 @@ export interface CitationCatalogEntry extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      obligations: $ObjectMetadata.Link<RegulatoryObligation, false>;
+      schemeEntry: $ObjectMetadata.Link<Iso3166UsaFccSchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'CitationHash'
+       *   display name: 'CanonicalTargetId'
        */
-      citationHash: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -179,12 +193,6 @@ export interface CitationCatalogEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -197,21 +205,39 @@ export interface CitationCatalogEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'RetrievedDate'
+       *   display name: 'OntologyVerificationState'
        */
-      retrievedDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceTitle'
+       *   display name: 'ReceiptId'
        */
-      sourceTitle: $PropertyDef<'string', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceUrl'
+       *   display name: 'RepositoryAnchorId'
        */
-      sourceUrl: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RootCid'
+       */
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -227,25 +253,25 @@ export interface CitationCatalogEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'VerificationStatus'
+       *   display name: 'VerifiedAt'
        */
-      verificationStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.CitationCatalogEntry';
+    rid: 'ri.Iso3166UsaFccReceipt';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const CitationCatalogEntry = {
+export const Iso3166UsaFccReceipt = {
   type: 'object',
-  apiName: 'CitationCatalogEntry',
+  apiName: 'Iso3166UsaFccReceipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.CitationCatalogEntry',
+    rid: 'ri.Iso3166UsaFccReceipt',
   },
-} satisfies CitationCatalogEntry & { internalDoNotUseMetadata: { rid: string } } as CitationCatalogEntry;
+} satisfies Iso3166UsaFccReceipt & { internalDoNotUseMetadata: { rid: string } } as Iso3166UsaFccReceipt;

@@ -1,22 +1,16 @@
-export {
-  openUsfApplicationWindow,
-  registerRegulatoryObligation,
-  submitEquipmentAuthorization,
-  updateNavigationStatus,
-  verifyCitationEntry,
-} from './ontology/actions.js';
+export { confirmTaxonomyScheme, recordCrosswalkEdge, registerConceptNode } from './ontology/actions.js';
 export * as $Actions from './ontology/actions.js';
 export {} from './ontology/agents.js';
 export * as $Agents from './ontology/agents.js';
 export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
 export {
-  CitationCatalogEntry,
-  ComplianceNavigationRecord,
-  EquipmentAuthorization,
-  LicenseCategory,
-  RegulatoryObligation,
-  UniversalServiceFund,
+  RepositoryAnchor,
+  Iso3166UsaFccConceptNode,
+  Iso3166UsaFccCrosswalkEdge,
+  Iso3166UsaFccReceipt,
+  Iso3166UsaFccSchemeEntry,
+  BunruiTaikeiScheme,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';
 export {} from './ontology/queries.js';

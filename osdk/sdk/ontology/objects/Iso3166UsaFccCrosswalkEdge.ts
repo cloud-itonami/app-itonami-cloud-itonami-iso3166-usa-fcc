@@ -1,9 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { LicenseCategory } from './LicenseCategory.js';
-import type { ComplianceNavigationRecord } from './ComplianceNavigationRecord.js';
-import type { CitationCatalogEntry } from './CitationCatalogEntry.js';
+import type { Iso3166UsaFccConceptNode } from './Iso3166UsaFccConceptNode.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,47 +15,40 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace RegulatoryObligation {
+export namespace Iso3166UsaFccCrosswalkEdge {
   export type PropertyKeys =
-    | 'cfrPart'
-    | 'cfrSection'
-    | 'cfrTitle'
+    | 'canonicalTargetId'
+    | 'conceptNodeId'
     | 'createdAt'
-    | 'effectiveDate'
+    | 'crosswalkEdgeId'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isMandatory'
-    | 'obligationText'
+    | 'mappingRelation'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'targetConceptCode'
+    | 'targetSchemeCode'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly citationEntries: CitationCatalogEntry.ObjectSet;
-    readonly licenseCategories: LicenseCategory.ObjectSet;
-    readonly navigationRecords: $SingleLinkAccessor<ComplianceNavigationRecord>;
+    readonly sourceConcept: $SingleLinkAccessor<Iso3166UsaFccConceptNode>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CfrPart'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly cfrPart: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CfrSection'
+     *   display name: 'ConceptNodeId'
      */
-    readonly cfrSection: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'CfrTitle'
-     */
-    readonly cfrTitle: $PropType['string'] | undefined;
+    readonly conceptNodeId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -67,21 +58,15 @@ export namespace RegulatoryObligation {
     /**
      *   property status: active
      *
-     *   display name: 'EffectiveDate'
+     *   display name: 'CrosswalkEdgeId'
      */
-    readonly effectiveDate: $PropType['timestamp'] | undefined;
+    readonly crosswalkEdgeId: $PropType['string'];
     /**
      *   property status: active
      *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -97,15 +82,33 @@ export namespace RegulatoryObligation {
     /**
      *   property status: active
      *
-     *   display name: 'IsMandatory'
+     *   display name: 'MappingRelation'
      */
-    readonly isMandatory: $PropType['boolean'] | undefined;
+    readonly mappingRelation: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ObligationText'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly obligationText: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetConceptCode'
+     */
+    readonly targetConceptCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetSchemeCode'
+     */
+    readonly targetSchemeCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -121,35 +124,35 @@ export namespace RegulatoryObligation {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<RegulatoryObligation, RegulatoryObligation.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Iso3166UsaFccCrosswalkEdge, Iso3166UsaFccCrosswalkEdge.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof RegulatoryObligation.Props = keyof RegulatoryObligation.Props,
-  > = $Osdk.Instance<RegulatoryObligation, OPTIONS, K>;
+    K extends keyof Iso3166UsaFccCrosswalkEdge.Props = keyof Iso3166UsaFccCrosswalkEdge.Props,
+  > = $Osdk.Instance<Iso3166UsaFccCrosswalkEdge, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof RegulatoryObligation.Props = keyof RegulatoryObligation.Props,
+    K extends keyof Iso3166UsaFccCrosswalkEdge.Props = keyof Iso3166UsaFccCrosswalkEdge.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface RegulatoryObligation extends $ObjectTypeDefinition {
+export interface Iso3166UsaFccCrosswalkEdge extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'RegulatoryObligation';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Iso3166UsaFccCrosswalkEdge';
+  primaryKeyApiName: 'crosswalkEdgeId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: RegulatoryObligation.ObjectSet;
-    props: RegulatoryObligation.Props;
-    linksType: RegulatoryObligation.Links;
-    strictProps: RegulatoryObligation.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'RegulatoryObligation';
-    description: 'A specific compliance requirement imposed by the FCC or derived from statute, codified in the eCFR or FCC rules.';
-    displayName: 'Regulatory Obligation';
+    objectSet: Iso3166UsaFccCrosswalkEdge.ObjectSet;
+    props: Iso3166UsaFccCrosswalkEdge.Props;
+    linksType: Iso3166UsaFccCrosswalkEdge.Links;
+    strictProps: Iso3166UsaFccCrosswalkEdge.StrictProps;
+    requiredProps: 'crosswalkEdgeId';
+    apiName: 'Iso3166UsaFccCrosswalkEdge';
+    description: 'Deterministic typed crosswalk link connecting ISO3166-USA-FCC concepts to external registries.';
+    displayName: 'ISO3166-USA-FCC Crosswalk Edge';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -157,38 +160,30 @@ export interface RegulatoryObligation extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      citationEntries: $ObjectMetadata.Link<CitationCatalogEntry, true>;
-      licenseCategories: $ObjectMetadata.Link<LicenseCategory, true>;
-      navigationRecords: $ObjectMetadata.Link<ComplianceNavigationRecord, false>;
+      sourceConcept: $ObjectMetadata.Link<Iso3166UsaFccConceptNode, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'crosswalkEdgeId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'CfrPart'
+       *   display name: 'CanonicalTargetId'
        */
-      cfrPart: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CfrSection'
+       *   display name: 'ConceptNodeId'
        */
-      cfrSection: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'CfrTitle'
-       */
-      cfrTitle: $PropertyDef<'string', 'nullable', 'single'>;
+      conceptNodeId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -198,21 +193,15 @@ export interface RegulatoryObligation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EffectiveDate'
+       *   display name: 'CrosswalkEdgeId'
        */
-      effectiveDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      crosswalkEdgeId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -228,15 +217,33 @@ export interface RegulatoryObligation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsMandatory'
+       *   display name: 'MappingRelation'
        */
-      isMandatory: $PropertyDef<'boolean', 'nullable', 'single'>;
+      mappingRelation: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ObligationText'
+       *   display name: 'OntologyVerificationState'
        */
-      obligationText: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetConceptCode'
+       */
+      targetConceptCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetSchemeCode'
+       */
+      targetSchemeCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -250,21 +257,21 @@ export interface RegulatoryObligation extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.RegulatoryObligation';
+    rid: 'ri.Iso3166UsaFccCrosswalkEdge';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'crosswalkEdgeId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const RegulatoryObligation = {
+export const Iso3166UsaFccCrosswalkEdge = {
   type: 'object',
-  apiName: 'RegulatoryObligation',
+  apiName: 'Iso3166UsaFccCrosswalkEdge',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'crosswalkEdgeId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.RegulatoryObligation',
+    rid: 'ri.Iso3166UsaFccCrosswalkEdge',
   },
-} satisfies RegulatoryObligation & { internalDoNotUseMetadata: { rid: string } } as RegulatoryObligation;
+} satisfies Iso3166UsaFccCrosswalkEdge & { internalDoNotUseMetadata: { rid: string } } as Iso3166UsaFccCrosswalkEdge;
