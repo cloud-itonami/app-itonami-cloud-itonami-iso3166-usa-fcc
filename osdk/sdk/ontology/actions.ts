@@ -1,5 +1,3 @@
-export { openUsfApplicationWindow } from './actions/openUsfApplicationWindow.js';
-export { registerRegulatoryObligation } from './actions/registerRegulatoryObligation.js';
-export { submitEquipmentAuthorization } from './actions/submitEquipmentAuthorization.js';
-export { updateNavigationStatus } from './actions/updateNavigationStatus.js';
-export { verifyCitationEntry } from './actions/verifyCitationEntry.js';
+export { confirmTaxonomyScheme } from './actions/confirmTaxonomyScheme.js';
+export { recordCrosswalkEdge } from './actions/recordCrosswalkEdge.js';
+export { registerConceptNode } from './actions/registerConceptNode.js';
